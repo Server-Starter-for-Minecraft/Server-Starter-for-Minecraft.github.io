@@ -1,3 +1,7 @@
+import { RoadmapCategory } from './categories';
+
+export type { RoadmapCategory };
+
 /**
  * ロードマップの項目の進捗状況
  * - released   … リリース済み
@@ -31,6 +35,8 @@ export type RoadmapItem = {
   /** 項目の識別子（詳細ページの URL `/roadmap/{id}` と i18n のキーに用いる） */
   id: string;
   status: RoadmapStatus;
+  /** 項目の種別（一覧・詳細ページのタイトルにアイコンと色で示す） */
+  category: RoadmapCategory;
   /**
    * リリースバージョン（`2.3.0` のように数字とドットのみ。`v` や `-beta` は付けない）
    *
@@ -40,9 +46,10 @@ export type RoadmapItem = {
   /** リリース日（`YYYY-MM-DD`）。未リリースの場合は省略する */
   releasedAt?: string;
   /**
-   * 詳細ページを持つ主要な項目か
+   * 画像や本文で詳しく紹介する主要な項目か（一覧ではバージョン内の先頭に並べる）
    *
-   * true の場合は i18n に `detail`（本文の段落の配列）も記述し，`media` を1件以上登録する
+   * true の場合は i18n に `detail`（本文の段落の配列）も記述し，`media` を1件以上登録する。
+   * 詳細ページは全ての項目にあり，主要でない項目の詳細ページには `summary` と関連リンクのみを表示する
    */
   major?: boolean;
   media?: RoadmapMedia[];

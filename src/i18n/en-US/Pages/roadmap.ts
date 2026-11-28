@@ -2,7 +2,7 @@ import { MessageSchema } from '@/boot/i18n';
 
 export const enUSRoadmap: MessageSchema['roadmap'] = {
   title: 'Roadmap',
-  desc: 'Here are the past updates of ServerStarter2 and the features planned for the future.\nClick on a major item to see the details!',
+  desc: 'Here are the past updates of ServerStarter2 and the features planned for the future.\nClick on an item to see the details!',
   planned: 'Future plans',
   plannedDesc:
     'Release dates are not decided yet. Plans may change depending on the progress of development.',
@@ -13,7 +13,6 @@ export const enUSRoadmap: MessageSchema['roadmap'] = {
   },
   releasedAt: 'Released on {date}',
   versionTBD: 'Version TBD',
-  detailBtn: 'See details',
   mediaIndex: 'Image {n} / {total}',
   prevImage: 'Previous image',
   nextImage: 'Next image',
@@ -21,6 +20,15 @@ export const enUSRoadmap: MessageSchema['roadmap'] = {
   relatedLinks: 'Related pages',
   sourceLinks: 'Development status (GitHub): ',
   notFound: 'The item you are looking for was not found.',
+  categoryLegend: 'Item categories',
+  categories: {
+    server: 'Server',
+    world: 'World',
+    player: 'Players',
+    network: 'Network',
+    app: 'App',
+    bugfix: 'Bug fix',
+  },
   links: {
     intro: 'Introduction',
     features: 'Features',

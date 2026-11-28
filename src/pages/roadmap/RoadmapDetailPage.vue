@@ -8,6 +8,7 @@ import {
   formatReleaseDate,
   isExternalLink,
 } from '@/roadmap/roadmap';
+import RoadmapCategoryIcon from '@/components/Pages/Roadmap/RoadmapCategoryIcon.vue';
 import RoadmapMediaView from '@/components/Pages/Roadmap/RoadmapMediaView.vue';
 import RoadmapStatusBadge from '@/components/Pages/Roadmap/RoadmapStatusBadge.vue';
 import SsRouterBtn from '@/components/utils/base/btns/ssRouterBtn.vue';
@@ -19,11 +20,8 @@ import SsTitle from '@/components/utils/base/texts/ssTitle.vue';
 const route = useRoute();
 const { locale, tm, rt } = useI18n();
 
-// 詳細ページを持つのは主要な項目のみ
-const item = computed(() => {
-  const found = findRoadmapItem(String(route.params.id));
-  return found?.major ? found : undefined;
-});
+// 全ての項目が詳細ページを持つ（主要でない項目は説明と関連リンクのみを表示する）
+const item = computed(() => findRoadmapItem(String(route.params.id)));
 
 /** 詳細ページの本文（段落の配列） */
 const paragraphs = computed(() => {
@@ -49,6 +47,7 @@ const paragraphs = computed(() => {
     <div>
       <SsTitle>{{ $t(`roadmap.items.${item.id}.title`) }}</SsTitle>
       <div class="row items-center q-gutter-md">
+        <RoadmapCategoryIcon :category="item.category" with-label />
         <RoadmapStatusBadge :status="item.status" :version="item.version" />
         <span v-if="item.releasedAt" class="text-desc">
           {{

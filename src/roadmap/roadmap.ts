@@ -2,6 +2,7 @@ import { roadmapItems } from './items';
 import { RoadmapItem, RoadmapStatus } from './types';
 
 export * from './types';
+export { roadmapCategories } from './categories';
 export { roadmapItems };
 
 /** 本体リポジトリの URL（Issue / Pull Request へのリンクに用いる） */

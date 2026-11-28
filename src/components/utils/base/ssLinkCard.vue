@@ -3,7 +3,7 @@ import SsCard from './ssCard.vue';
 import SsMoreLabel from './texts/ssMoreLabel.vue';
 
 /**
- * カード全体がサイト内のページへのリンクになるカード（ロードマップの主要な項目など）
+ * カード全体がサイト内のページへのリンクになるカード（機能の紹介から詳細ページへ誘導する場合など）
  *
  * ホバー時・フォーカス時に少し浮かせ，右下に案内（`moreLabel`）を添えてリンクであることを示す。
  * 外部サイトへのリンクはカード全体をリンクにせず，SsCard の `actions` に SsOuterLink を置く

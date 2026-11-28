@@ -27,7 +27,7 @@ body {
   font-size: 0.8rem;
 }
 
-// カード（SsCard）の中の見出し（ロードマップ・応援ページの項目カードで共通）
+// カード（SsCard）の中の見出し（応援ページの項目カードなどで共通）
 .card-title {
   font-family: 'Genokaku JP';
   font-size: 1.05rem;
@@ -81,10 +81,36 @@ body {
 // dark mode or light mode
 body.body--light {
   background-color: #fafafa;
+  // テーマ色（$primary）で文字・アイコン・枠線を描く際の色（`var(--ss-accent)` で参照する）
+  // ライトモードでは黄緑の文字が背景に溶けて読みにくいため，同じ色相で暗くした色を用いる
+  --ss-accent: #408000;
+  // 補足的な状態（未定・検討中など）を示す灰色の文字・枠線
+  --ss-muted: #{$grey-8};
+  // 注意を引く状態（開発中など）を示す黄色の文字・枠線
+  --ss-warning: #8a5a00;
+  // 一覧の項目などを区切る控えめな枠線
+  --ss-border: rgba(0, 0, 0, 0.2);
 }
 
 body.body--dark {
   background-color: #262626;
+  --ss-accent: #{$primary};
+  --ss-muted: #{$grey-6};
+  --ss-warning: #{$warning};
+  --ss-border: rgba(255, 255, 255, 0.2);
+}
+
+// 画面には表示せず，スクリーンリーダーにのみ読み上げさせるテキスト
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 // adjust font size
