@@ -20,13 +20,13 @@ defineProps<Prop>();
 
 <template>
   <SsCard fill>
-    <!-- 機能の要点が切れないよう，画像は 2:1 の枠に全体を収める（縦長の画像は左右に余白が入る） -->
+    <!-- 画面の文字が読めるよう，画像はカードの幅いっぱいに表示する（16:10 の枠に左上を基準に切り抜く） -->
     <q-img
       v-if="item.media?.[0]"
       :src="item.media[0].src"
-      :ratio="2"
-      fit="contain"
-      position="50% 0"
+      :ratio="16 / 10"
+      fit="cover"
+      position="0 0"
       class="thumbnail"
       alt=""
     />

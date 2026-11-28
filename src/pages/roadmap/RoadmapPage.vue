@@ -145,24 +145,19 @@ $marker-size: 2.2rem;
   opacity: 0.72;
 }
 
-// 主要な項目のカードの幅
-// - 最小：画像の文字が読める幅（約 420〜500px。ルートの文字サイズは画面幅によって変わる）
-// - 最大：1列になる幅でも小さな画像が引き伸ばされすぎない幅
-$major-card-min-width: 26rem;
-$major-card-max-width: 32rem;
+// 主要な項目のカードは，画像の文字が読める最小幅を下回らない範囲で1行に並べられるだけ並べ，
+// 各カードは行の幅を等分して左右の端をそろえる
+// （最小幅は約 320〜390px。ルートの文字サイズは画面幅によって変わる）
+$major-card-min-width: 20rem;
 
-// 主要な項目のカードは，最小幅を下回らない範囲で1行に並べられるだけ並べる
-// （grid の auto-fill は列数を最大幅で計算するため，最大幅を指定できる flex の折り返しを用いる）
 .major-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, #{$major-card-min-width}), 1fr)
+  );
   // 下の主要でない項目の q-col-gutter-sm と同じ間隔
   gap: 8px;
-
-  > * {
-    flex: 1 1 min(100%, #{$major-card-min-width});
-    max-width: $major-card-max-width;
-  }
 }
 
 .note {
