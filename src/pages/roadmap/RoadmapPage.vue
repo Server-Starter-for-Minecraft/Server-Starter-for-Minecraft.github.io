@@ -64,12 +64,12 @@ const statusIcons: Record<RoadmapStatus, string> = {
       <p v-if="!group.version" class="q-mt-sm q-mb-none note">
         {{ $t('roadmap.plannedDesc') }}
       </p>
-      <!-- 主要な項目は縦線と画像付きのカードで強調し，それ以外はタイトルのみのカードで並べる -->
+      <!-- 主要な項目は縦線と画像付きのカードで強調し（PC では1行に3件，タブレット幅では2件），それ以外はタイトルのみのカードで並べる -->
       <div v-if="group.majorItems.length" class="row q-col-gutter-sm q-mt-none">
         <div
           v-for="item in group.majorItems"
           :key="item.id"
-          class="col-12 col-md-6"
+          class="col-12 col-sm-6 col-md-4"
         >
           <RoadmapMajorCard :item="item" />
         </div>
