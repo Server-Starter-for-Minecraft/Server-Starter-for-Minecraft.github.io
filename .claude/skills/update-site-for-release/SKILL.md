@@ -57,11 +57,11 @@ gh pr view <番号> -R $R                                  # 主要な PR の概
 
 ## 3. ロードマップの更新
 
-ロードマップは `/roadmap`（一覧）と `/roadmap/:id`（各項目の詳細）で構成される。
+ロードマップは `/roadmap`（一覧）と `/roadmap/:id`（主要項目の詳細）で構成される。
 
 - 項目のデータ：`src/roadmap/items.ts`（型は `src/roadmap/types.ts`）
 - 項目の種別（サーバー・ワールド・不具合修正など）：`src/roadmap/categories.ts`（アイコンと色。表示名は i18n の `roadmap.categories`）
-- 一覧には種別のアイコンとタイトルのみを表示し，説明は全項目にある詳細ページ（`/roadmap/:id`）に表示する
+- 一覧では，主要な項目（`major`）を先頭の画像付きのカードで強調し（クリックで詳細ページへ），それ以外は種別のアイコンとタイトルのみの行で表示する（`issues` の先頭の Issue / PR へリンク，`summary` はツールチップ）
 - 文言：`src/i18n/ja/Pages/roadmap.ts` と `src/i18n/en-US/Pages/roadmap.ts` の `items.{id}`
 - 画像：`public/assets/Roadmap/{id}/`
   - 未リリースの項目の画像は，機能ページの画像を上書きせずに必ずここに置く（機能ページはリリース済みの画面のままにする）
@@ -78,7 +78,7 @@ gh pr view <番号> -R $R                                  # 主要な PR の概
      category: 'world',          // categories.ts の種別（server / world / player / network / app / bugfix）
      version: '2.4.0',           // 未定なら省略 → 「今後の予定」に入る（'v' や '-beta' は付けない）
      // releasedAt: '2026-12-01',  // status が released の場合のみ設定する
-     major: true,                // 画像と本文で詳しく紹介する主要な項目
+     major: true,                // 詳細ページを持ち，一覧で画像付きのカードとして強調する主要な項目
      media: [{ src: '/assets/Roadmap/auto-backup/settings.png', caption: 'settings' }],
      links: [{ to: '/features/create-world', label: 'createWorld' }], // label が roadmap.links に無ければ追加する
      issues: [50],               // 本体の Issue / PR 番号（詳細ページに GitHub へのリンクを表示）
@@ -86,7 +86,7 @@ gh pr view <番号> -R $R                                  # 主要な PR の概
    ```
 
 2. i18n（`ja` / `en-US` の両方）の `roadmap.items` に文言を追加する
-   - `title`：一覧に出す項目名（何が更新されたか端的に分かる短い名前），`summary`：詳細ページの冒頭に出す1〜2文の説明
+   - `title`：一覧に出す項目名（何が更新されたか端的に分かる短い名前），`summary`：1〜2文の説明（主要な項目は詳細ページ，それ以外は一覧のツールチップに出す）
    - 主要な項目のみ：`detail`（段落の配列），`captions`（`media` の `caption` に対応）
    - 新しいリンク名を使う場合は `roadmap.links` にも追加する
 3. 主要な項目は手順 4 でスクリーンショット（1枚・複数枚・GIF のいずれか）を用意する

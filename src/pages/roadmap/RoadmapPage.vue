@@ -3,20 +3,16 @@ import { useI18n } from 'vue-i18n';
 import {
   formatReleaseDate,
   groupRoadmapItems,
-  RoadmapCategory,
-  roadmapCategories,
   RoadmapStatus,
   roadmapItems,
 } from '@/roadmap/roadmap';
-import RoadmapCategoryIcon from '@/components/Pages/Roadmap/RoadmapCategoryIcon.vue';
-import RoadmapItemLink from '@/components/Pages/Roadmap/RoadmapItemLink.vue';
+import RoadmapItemRow from '@/components/Pages/Roadmap/RoadmapItemRow.vue';
+import RoadmapMajorCard from '@/components/Pages/Roadmap/RoadmapMajorCard.vue';
 import RoadmapStatusBadge from '@/components/Pages/Roadmap/RoadmapStatusBadge.vue';
 import SsTitle from '@/components/utils/base/texts/ssTitle.vue';
 
 const { locale } = useI18n();
 const groups = groupRoadmapItems(roadmapItems);
-/** 凡例に並べる種別（categories.ts の定義順） */
-const categories = Object.keys(roadmapCategories) as RoadmapCategory[];
 
 /** タイムライン上のアイコン（進捗状況ごと） */
 const statusIcons: Record<RoadmapStatus, string> = {
@@ -29,20 +25,6 @@ const statusIcons: Record<RoadmapStatus, string> = {
 <template>
   <div>
     <SsTitle>{{ $t('roadmap.title') }}</SsTitle>
-    <p style="white-space: pre-line">{{ $t('roadmap.desc') }}</p>
-    <!-- 各項目に添えたアイコンの種別を示す凡例 -->
-    <div
-      class="row items-center q-gutter-x-md q-gutter-y-sm"
-      role="group"
-      :aria-label="$t('roadmap.categoryLegend')"
-    >
-      <RoadmapCategoryIcon
-        v-for="category in categories"
-        :key="category"
-        :category="category"
-        with-label
-      />
-    </div>
   </div>
 
   <!--
@@ -82,9 +64,23 @@ const statusIcons: Record<RoadmapStatus, string> = {
       <p v-if="!group.version" class="q-mt-sm q-mb-none note">
         {{ $t('roadmap.plannedDesc') }}
       </p>
-      <div class="row q-col-gutter-sm q-mt-none">
-        <div v-for="item in group.items" :key="item.id" class="col-12 col-md-6">
-          <RoadmapItemLink :item="item" />
+      <!-- 主要な項目は画像付きのカードで強調し，それ以外はタイトルのみの行で控えめに並べる -->
+      <div v-if="group.majorItems.length" class="row q-col-gutter-md q-mt-none">
+        <div
+          v-for="item in group.majorItems"
+          :key="item.id"
+          class="col-12 col-md-6"
+        >
+          <RoadmapMajorCard :item="item" />
+        </div>
+      </div>
+      <div v-if="group.otherItems.length" class="row q-col-gutter-sm q-mt-sm">
+        <div
+          v-for="item in group.otherItems"
+          :key="item.id"
+          class="col-12 col-md-6"
+        >
+          <RoadmapItemRow :item="item" />
         </div>
       </div>
     </section>

@@ -17,7 +17,10 @@ export type RoadmapGroup = {
   status: RoadmapStatus;
   /** グループ内の項目のリリース日（未リリースの場合は undefined） */
   releasedAt: string | undefined;
-  items: RoadmapItem[];
+  /** 画像付きのカードで強調する主要な項目（登録順） */
+  majorItems: RoadmapItem[];
+  /** タイトルのみで表示するそれ以外の項目（登録順） */
+  otherItems: RoadmapItem[];
 };
 
 /**
@@ -39,7 +42,7 @@ export function compareVersion(a: string, b: string): number {
  * ロードマップの項目をバージョンごとにまとめ，新しい順に並べる
  *
  * 先頭に今後の予定（バージョン未定）のグループを置き，以降はバージョンの降順とする。
- * グループ内では主要な項目を先に並べ，それ以外は登録順を保つ
+ * グループ内の項目は，主要な項目とそれ以外に分けたうえで登録順を保つ
  */
 export function groupRoadmapItems(items: RoadmapItem[]): RoadmapGroup[] {
   const groups = new Map<string, RoadmapGroup>();
@@ -50,24 +53,18 @@ export function groupRoadmapItems(items: RoadmapItem[]): RoadmapGroup[] {
       version: item.version,
       status: item.status,
       releasedAt: item.releasedAt,
-      items: [],
+      majorItems: [],
+      otherItems: [],
     };
-    group.items.push(item);
+    (item.major ? group.majorItems : group.otherItems).push(item);
     groups.set(key, group);
   }
 
-  const sorted = [...groups.values()].sort((a, b) => {
+  return [...groups.values()].sort((a, b) => {
     if (a.version === undefined) return -1;
     if (b.version === undefined) return 1;
     return compareVersion(b.version, a.version);
   });
-  for (const group of sorted) {
-    // Array.prototype.sort は安定ソートのため，同じ重要度の項目は登録順が保たれる
-    group.items.sort(
-      (a, b) => Number(b.major ?? false) - Number(a.major ?? false)
-    );
-  }
-  return sorted;
 }
 
 /** 識別子からロードマップの項目を取得する（存在しない場合は undefined） */
@@ -89,6 +86,15 @@ export function formatReleaseDate(date: string, locale: string): string {
     day: 'numeric',
     timeZone: 'UTC',
   });
+}
+
+/**
+ * 本体リポジトリの Issue / Pull Request の URL
+ *
+ * @param no Issue / Pull Request の番号（`/issues/{番号}` は PR 番号でも PR のページへ転送される）
+ */
+export function appIssueUrl(no: number): string {
+  return `${APP_REPO_URL}/issues/${no}`;
 }
 
 /** リンク先が外部サイトかどうか */

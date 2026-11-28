@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import {
-  APP_REPO_URL,
+  appIssueUrl,
   findRoadmapItem,
   formatReleaseDate,
   isExternalLink,
@@ -20,8 +20,11 @@ import SsTitle from '@/components/utils/base/texts/ssTitle.vue';
 const route = useRoute();
 const { locale, tm, rt } = useI18n();
 
-// 全ての項目が詳細ページを持つ（主要でない項目は説明と関連リンクのみを表示する）
-const item = computed(() => findRoadmapItem(String(route.params.id)));
+// 詳細ページを持つのは主要な項目のみ
+const item = computed(() => {
+  const found = findRoadmapItem(String(route.params.id));
+  return found?.major ? found : undefined;
+});
 
 /** 詳細ページの本文（段落の配列） */
 const paragraphs = computed(() => {
@@ -91,7 +94,7 @@ const paragraphs = computed(() => {
       {{ $t('roadmap.sourceLinks') }}
       <template v-for="(no, idx) in item.issues" :key="no">
         <span v-if="idx > 0">, </span>
-        <SsA :url="`${APP_REPO_URL}/issues/${no}`">#{{ no }}</SsA>
+        <SsA :url="appIssueUrl(no)">#{{ no }}</SsA>
       </template>
     </div>
   </template>

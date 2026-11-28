@@ -2,14 +2,13 @@
  * ロードマップページの文言
  *
  * `items` のキーは `src/roadmap/items.ts` に登録した項目の `id` と一致させる
- * - title   … 項目名（一覧にはタイトルのみを表示する）
- * - summary … 詳細ページの冒頭に表示する機能の簡単な説明（1〜2文）
+ * - title   … 項目名
+ * - summary … 機能の簡単な説明（1〜2文）。主要な項目は詳細ページに，それ以外は一覧のツールチップに表示する
  * - detail  … 詳細ページの本文（段落ごとの配列。主要な項目のみ）
  * - captions … 詳細ページの画像のキャプション（主要な項目のみ）
  */
 export const jaRoadmap = {
   title: 'ロードマップ',
-  desc: 'ServerStarter2のこれまでのアップデートと，今後追加を予定している機能をまとめています．\n各項目をクリックすると詳細をご覧いただけます！',
   planned: '今後の予定',
   plannedDesc:
     'リリース時期は未定です．内容は開発の状況によって変更される場合があります',
@@ -26,8 +25,8 @@ export const jaRoadmap = {
   backBtn: 'ロードマップに戻る',
   relatedLinks: '関連ページ',
   sourceLinks: '開発状況（GitHub）：',
+  openIssue: 'GitHub で開発状況を見る',
   notFound: 'お探しの項目は見つかりませんでした',
-  categoryLegend: '項目の種別',
   categories: {
     server: 'サーバー',
     world: 'ワールド',
