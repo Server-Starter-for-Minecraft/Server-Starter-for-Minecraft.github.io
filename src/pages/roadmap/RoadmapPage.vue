@@ -42,7 +42,7 @@ const statusIcons: Record<RoadmapStatus, string> = {
         <q-icon :name="statusIcons[group.status]" size="1.1rem" />
       </span>
 
-      <div class="row items-center q-gutter-x-sm q-gutter-y-xs header">
+      <div class="row items-center header">
         <h2 class="version">
           {{ group.version ? `v${group.version}` : $t('roadmap.planned') }}
         </h2>
@@ -64,8 +64,8 @@ const statusIcons: Record<RoadmapStatus, string> = {
       <p v-if="!group.version" class="q-mt-sm q-mb-none note">
         {{ $t('roadmap.plannedDesc') }}
       </p>
-      <!-- 主要な項目は画像付きのカードで強調し，それ以外はタイトルのみの行で控えめに並べる -->
-      <div v-if="group.majorItems.length" class="row q-col-gutter-md q-mt-none">
+      <!-- 主要な項目は縦線と画像付きのカードで強調し，それ以外はタイトルのみのカードで並べる -->
+      <div v-if="group.majorItems.length" class="row q-col-gutter-sm q-mt-none">
         <div
           v-for="item in group.majorItems"
           :key="item.id"
@@ -126,13 +126,15 @@ $marker-size: 2.2rem;
 }
 
 // 見出しの1行目を目印の高さの中央にそろえる
+// （q-gutter は子に上の余白を付けて目印とずれるため，gap で間隔を空ける）
 .header {
   min-height: $marker-size;
+  column-gap: 0.5rem;
+  row-gap: 0.25rem;
 }
 
-// 左・上の余白は親の q-gutter に任せ，下の既定の余白のみ取り除く
 .version {
-  margin-bottom: 0;
+  margin: 0;
   font-family: 'Genokaku JP';
   font-size: 1.3rem;
   font-weight: 600;

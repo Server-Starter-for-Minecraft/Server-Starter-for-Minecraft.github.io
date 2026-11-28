@@ -1,4 +1,5 @@
 import { roadmapItems } from './items';
+import { roadmapCategories } from './categories';
 import { RoadmapItem, RoadmapStatus } from './types';
 
 export * from './types';
@@ -17,9 +18,9 @@ export type RoadmapGroup = {
   status: RoadmapStatus;
   /** グループ内の項目のリリース日（未リリースの場合は undefined） */
   releasedAt: string | undefined;
-  /** 画像付きのカードで強調する主要な項目（登録順） */
+  /** 画像付きのカードで強調する主要な項目（種別順，同じ種別内は登録順） */
   majorItems: RoadmapItem[];
-  /** タイトルのみで表示するそれ以外の項目（登録順） */
+  /** タイトルのみで表示するそれ以外の項目（種別順，同じ種別内は登録順） */
   otherItems: RoadmapItem[];
 };
 
@@ -42,7 +43,8 @@ export function compareVersion(a: string, b: string): number {
  * ロードマップの項目をバージョンごとにまとめ，新しい順に並べる
  *
  * 先頭に今後の予定（バージョン未定）のグループを置き，以降はバージョンの降順とする。
- * グループ内の項目は，主要な項目とそれ以外に分けたうえで登録順を保つ
+ * グループ内の項目は主要な項目とそれ以外に分け，それぞれを種別（`categories.ts` の定義順）でまとめる。
+ * 同じ種別の中では登録順（強調したい順）を保つ
  */
 export function groupRoadmapItems(items: RoadmapItem[]): RoadmapGroup[] {
   const groups = new Map<string, RoadmapGroup>();
@@ -58,6 +60,15 @@ export function groupRoadmapItems(items: RoadmapItem[]): RoadmapGroup[] {
     };
     (item.major ? group.majorItems : group.otherItems).push(item);
     groups.set(key, group);
+  }
+
+  // 種別の定義順。Array.prototype.sort は安定ソートのため，同じ種別の項目は登録順が保たれる
+  const categoryOrder = Object.keys(roadmapCategories);
+  const byCategory = (a: RoadmapItem, b: RoadmapItem) =>
+    categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category);
+  for (const group of groups.values()) {
+    group.majorItems.sort(byCategory);
+    group.otherItems.sort(byCategory);
   }
 
   return [...groups.values()].sort((a, b) => {

@@ -17,6 +17,7 @@ export const enUSRoadmap: MessageSchema['roadmap'] = {
   nextImage: 'Next image',
   backBtn: 'Back to roadmap',
   relatedLinks: 'Related pages',
+  detailBtn: 'See details',
   sourceLinks: 'Development status (GitHub): ',
   openIssue: 'See the development status on GitHub',
   notFound: 'The item you are looking for was not found.',

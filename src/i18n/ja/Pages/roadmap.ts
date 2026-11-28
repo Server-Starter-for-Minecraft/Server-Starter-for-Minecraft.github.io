@@ -24,6 +24,7 @@ export const jaRoadmap = {
   nextImage: '次の画像',
   backBtn: 'ロードマップに戻る',
   relatedLinks: '関連ページ',
+  detailBtn: '詳細を見る',
   sourceLinks: '開発状況（GitHub）：',
   openIssue: 'GitHub で開発状況を見る',
   notFound: 'お探しの項目は見つかりませんでした',
