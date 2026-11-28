@@ -143,6 +143,16 @@ export const jaRoadmap = {
       summary:
         'Apple Silicon（M1以降）とIntelのMacそれぞれに向けたアプリを用意し，お使いのMacに合った版をダウンロードできるようにしました',
     },
+    'server-properties-definition': {
+      title: 'ワールドのバージョンに合ったサーバープロパティを表示',
+      summary:
+        'アプリを更新しなくても新しいプロパティや説明が反映され，ワールドのバージョンにまだ無い・すでに廃止されたプロパティは表示されなくなりました',
+    },
+    'new-datapack-format': {
+      title: 'Minecraft 1.21.9以降のデータパックに対応',
+      summary:
+        'Minecraft 1.21.9以降の形式で作られたデータパックを読み込めない問題を修正しました',
+    },
     donation: {
       title: '寄付の受付窓口を設置',
       summary:

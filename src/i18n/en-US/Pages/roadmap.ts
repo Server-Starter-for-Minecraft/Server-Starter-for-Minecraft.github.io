@@ -136,6 +136,16 @@ export const enUSRoadmap: MessageSchema['roadmap'] = {
       summary:
         'Separate apps are now provided for Apple Silicon (M1 or later) and Intel Macs, so you can download the one that fits your Mac.',
     },
+    'server-properties-definition': {
+      title: "Server properties that match the world's version",
+      summary:
+        "New properties and descriptions are now reflected without updating the app, and properties that have not yet been added or have been removed in the world's version are hidden.",
+    },
+    'new-datapack-format': {
+      title: 'Data packs for Minecraft 1.21.9 or later',
+      summary:
+        'Fixed an issue where data packs made in the format of Minecraft 1.21.9 or later could not be loaded.',
+    },
     donation: {
       title: 'Donation page',
       summary:
