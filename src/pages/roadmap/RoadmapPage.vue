@@ -64,15 +64,13 @@ const statusIcons: Record<RoadmapStatus, string> = {
       <p v-if="!group.version" class="q-mt-sm q-mb-none note">
         {{ $t('roadmap.plannedDesc') }}
       </p>
-      <!-- 主要な項目は縦線と画像付きのカードで強調し（PC では1行に3件，タブレット幅では2件），それ以外はタイトルのみのカードで並べる -->
-      <div v-if="group.majorItems.length" class="row q-col-gutter-sm q-mt-none">
-        <div
+      <!-- 主要な項目は画像付きのカードで強調し，それ以外はタイトルのみのカードで並べる -->
+      <div v-if="group.majorItems.length" class="q-mt-sm major-grid">
+        <RoadmapMajorCard
           v-for="item in group.majorItems"
           :key="item.id"
-          class="col-12 col-sm-6 col-md-4"
-        >
-          <RoadmapMajorCard :item="item" />
-        </div>
+          :item="item"
+        />
       </div>
       <div v-if="group.otherItems.length" class="row q-col-gutter-sm q-mt-sm">
         <div
@@ -145,6 +143,26 @@ $marker-size: 2.2rem;
   font-family: 'Genokaku JP';
   font-size: 0.8rem;
   opacity: 0.72;
+}
+
+// 主要な項目のカードの幅
+// - 最小：画像の文字が読める幅（約 420〜500px。ルートの文字サイズは画面幅によって変わる）
+// - 最大：1列になる幅でも小さな画像が引き伸ばされすぎない幅
+$major-card-min-width: 26rem;
+$major-card-max-width: 32rem;
+
+// 主要な項目のカードは，最小幅を下回らない範囲で1行に並べられるだけ並べる
+// （grid の auto-fill は列数を最大幅で計算するため，最大幅を指定できる flex の折り返しを用いる）
+.major-grid {
+  display: flex;
+  flex-wrap: wrap;
+  // 下の主要でない項目の q-col-gutter-sm と同じ間隔
+  gap: 8px;
+
+  > * {
+    flex: 1 1 min(100%, #{$major-card-min-width});
+    max-width: $major-card-max-width;
+  }
 }
 
 .note {

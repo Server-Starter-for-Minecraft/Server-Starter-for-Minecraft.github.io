@@ -8,7 +8,7 @@ import RoadmapCategoryIcon from './RoadmapCategoryIcon.vue';
  * ロードマップの一覧に表示する主要な項目（`major`）のカード
  *
  * 先頭の画像を上に置き，機能一覧ページのカードと同じく SsCard の右下に詳細ページへのボタン（SsRouterBtn）を置く。
- * 左端の縦線と画像で主要でない項目と区別する。並べたカードの高さをそろえ，ボタンはカードの下端に置く（SsCard の `fill`）
+ * 画像の有無で主要でない項目と区別する。並べたカードの高さをそろえ，ボタンはカードの下端に置く（SsCard の `fill`）
  *
  * @prop item 表示するロードマップの項目（`major` が true のもの）
  */
@@ -19,14 +19,14 @@ defineProps<Prop>();
 </script>
 
 <template>
-  <SsCard fill line-color="primary">
-    <!-- 画面の文字が読めるよう，画像は縮小しすぎずカードの幅いっぱいに表示する（スマホ幅でも切り抜かない） -->
+  <SsCard fill>
+    <!-- 機能の要点が切れないよう，画像は 2:1 の枠に全体を収める（縦長の画像は左右に余白が入る） -->
     <q-img
       v-if="item.media?.[0]"
       :src="item.media[0].src"
-      :ratio="16 / 10"
-      fit="cover"
-      position="0 0"
+      :ratio="2"
+      fit="contain"
+      position="50% 0"
       class="thumbnail"
       alt=""
     />
