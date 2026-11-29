@@ -3,11 +3,12 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import {
-  APP_REPO_URL,
+  appIssueUrl,
   findRoadmapItem,
   formatReleaseDate,
   isExternalLink,
 } from '@/roadmap/roadmap';
+import RoadmapCategoryIcon from '@/components/Pages/Roadmap/RoadmapCategoryIcon.vue';
 import RoadmapMediaView from '@/components/Pages/Roadmap/RoadmapMediaView.vue';
 import RoadmapStatusBadge from '@/components/Pages/Roadmap/RoadmapStatusBadge.vue';
 import SsRouterBtn from '@/components/utils/base/btns/ssRouterBtn.vue';
@@ -49,6 +50,7 @@ const paragraphs = computed(() => {
     <div>
       <SsTitle>{{ $t(`roadmap.items.${item.id}.title`) }}</SsTitle>
       <div class="row items-center q-gutter-md">
+        <RoadmapCategoryIcon :category="item.category" with-label />
         <RoadmapStatusBadge :status="item.status" :version="item.version" />
         <span v-if="item.releasedAt" class="text-desc">
           {{
@@ -92,7 +94,7 @@ const paragraphs = computed(() => {
       {{ $t('roadmap.sourceLinks') }}
       <template v-for="(no, idx) in item.issues" :key="no">
         <span v-if="idx > 0">, </span>
-        <SsA :url="`${APP_REPO_URL}/issues/${no}`">#{{ no }}</SsA>
+        <SsA :url="appIssueUrl(no)">#{{ no }}</SsA>
       </template>
     </div>
   </template>

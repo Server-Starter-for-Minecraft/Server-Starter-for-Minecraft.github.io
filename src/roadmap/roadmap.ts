@@ -1,7 +1,9 @@
 import { roadmapItems } from './items';
+import { roadmapCategories } from './categories';
 import { RoadmapItem, RoadmapStatus } from './types';
 
 export * from './types';
+export { roadmapCategories } from './categories';
 export { roadmapItems };
 
 /** 本体リポジトリの URL（Issue / Pull Request へのリンクに用いる） */
@@ -16,7 +18,10 @@ export type RoadmapGroup = {
   status: RoadmapStatus;
   /** グループ内の項目のリリース日（未リリースの場合は undefined） */
   releasedAt: string | undefined;
-  items: RoadmapItem[];
+  /** 画像付きのカードで強調する主要な項目（種別順，同じ種別内は登録順） */
+  majorItems: RoadmapItem[];
+  /** タイトルのみで表示するそれ以外の項目（種別順，同じ種別内は登録順） */
+  otherItems: RoadmapItem[];
 };
 
 /**
@@ -38,7 +43,8 @@ export function compareVersion(a: string, b: string): number {
  * ロードマップの項目をバージョンごとにまとめ，新しい順に並べる
  *
  * 先頭に今後の予定（バージョン未定）のグループを置き，以降はバージョンの降順とする。
- * グループ内では主要な項目を先に並べ，それ以外は登録順を保つ
+ * グループ内の項目は主要な項目とそれ以外に分け，それぞれを種別（`categories.ts` の定義順）でまとめる。
+ * 同じ種別の中では登録順（強調したい順）を保つ
  */
 export function groupRoadmapItems(items: RoadmapItem[]): RoadmapGroup[] {
   const groups = new Map<string, RoadmapGroup>();
@@ -49,24 +55,27 @@ export function groupRoadmapItems(items: RoadmapItem[]): RoadmapGroup[] {
       version: item.version,
       status: item.status,
       releasedAt: item.releasedAt,
-      items: [],
+      majorItems: [],
+      otherItems: [],
     };
-    group.items.push(item);
+    (item.major ? group.majorItems : group.otherItems).push(item);
     groups.set(key, group);
   }
 
-  const sorted = [...groups.values()].sort((a, b) => {
+  // 種別の定義順。Array.prototype.sort は安定ソートのため，同じ種別の項目は登録順が保たれる
+  const categoryOrder = Object.keys(roadmapCategories);
+  const byCategory = (a: RoadmapItem, b: RoadmapItem) =>
+    categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category);
+  for (const group of groups.values()) {
+    group.majorItems.sort(byCategory);
+    group.otherItems.sort(byCategory);
+  }
+
+  return [...groups.values()].sort((a, b) => {
     if (a.version === undefined) return -1;
     if (b.version === undefined) return 1;
     return compareVersion(b.version, a.version);
   });
-  for (const group of sorted) {
-    // Array.prototype.sort は安定ソートのため，同じ重要度の項目は登録順が保たれる
-    group.items.sort(
-      (a, b) => Number(b.major ?? false) - Number(a.major ?? false)
-    );
-  }
-  return sorted;
 }
 
 /** 識別子からロードマップの項目を取得する（存在しない場合は undefined） */
@@ -88,6 +97,15 @@ export function formatReleaseDate(date: string, locale: string): string {
     day: 'numeric',
     timeZone: 'UTC',
   });
+}
+
+/**
+ * 本体リポジトリの Issue / Pull Request の URL
+ *
+ * @param no Issue / Pull Request の番号（`/issues/{番号}` は PR 番号でも PR のページへ転送される）
+ */
+export function appIssueUrl(no: number): string {
+  return `${APP_REPO_URL}/issues/${no}`;
 }
 
 /** リンク先が外部サイトかどうか */

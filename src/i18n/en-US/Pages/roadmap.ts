@@ -2,7 +2,6 @@ import { MessageSchema } from '@/boot/i18n';
 
 export const enUSRoadmap: MessageSchema['roadmap'] = {
   title: 'Roadmap',
-  desc: 'Here are the past updates of ServerStarter2 and the features planned for the future.\nClick on a major item to see the details!',
   planned: 'Future plans',
   plannedDesc:
     'Release dates are not decided yet. Plans may change depending on the progress of development.',
@@ -13,14 +12,23 @@ export const enUSRoadmap: MessageSchema['roadmap'] = {
   },
   releasedAt: 'Released on {date}',
   versionTBD: 'Version TBD',
-  detailBtn: 'See details',
   mediaIndex: 'Image {n} / {total}',
   prevImage: 'Previous image',
   nextImage: 'Next image',
   backBtn: 'Back to roadmap',
   relatedLinks: 'Related pages',
+  detailBtn: 'See details',
   sourceLinks: 'Development status (GitHub): ',
+  openIssue: 'See the development status on GitHub',
   notFound: 'The item you are looking for was not found.',
+  categories: {
+    server: 'Server',
+    world: 'World',
+    player: 'Players',
+    network: 'Network',
+    app: 'App',
+    bugfix: 'Bug fix',
+  },
   links: {
     intro: 'Introduction',
     features: 'Features',
@@ -68,7 +76,7 @@ export const enUSRoadmap: MessageSchema['roadmap'] = {
       },
     },
     'player-list': {
-      title: 'Player list view and group editing',
+      title: 'Player list view',
       summary:
         'Players can be shown in a list view, making it easier to create and edit groups and change OP levels at once.',
       detail: [
@@ -93,7 +101,8 @@ export const enUSRoadmap: MessageSchema['roadmap'] = {
         'You can now search the console, and the scroll position is kept while you are reading past logs even when new logs are output. The scroll position of each world is restored when you switch worlds.',
       ],
       captions: {
-        console: 'Logs are shown in a readable monospaced font',
+        console:
+          'Logs are shown in a monospaced font, keeping their text colors and ASCII art',
         search: 'Search the console logs',
       },
     },

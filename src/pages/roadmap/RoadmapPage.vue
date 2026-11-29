@@ -6,7 +6,8 @@ import {
   RoadmapStatus,
   roadmapItems,
 } from '@/roadmap/roadmap';
-import RoadmapItemCard from '@/components/Pages/Roadmap/RoadmapItemCard.vue';
+import RoadmapItemRow from '@/components/Pages/Roadmap/RoadmapItemRow.vue';
+import RoadmapMajorCard from '@/components/Pages/Roadmap/RoadmapMajorCard.vue';
 import RoadmapStatusBadge from '@/components/Pages/Roadmap/RoadmapStatusBadge.vue';
 import SsTitle from '@/components/utils/base/texts/ssTitle.vue';
 
@@ -24,60 +25,143 @@ const statusIcons: Record<RoadmapStatus, string> = {
 <template>
   <div>
     <SsTitle>{{ $t('roadmap.title') }}</SsTitle>
-    <p style="white-space: pre-line">{{ $t('roadmap.desc') }}</p>
   </div>
 
-  <!-- スマホ幅では左寄せの dense 表示，それ以外は日付を左側に置く comfortable 表示 -->
-  <q-timeline
-    :layout="$q.screen.lt.sm ? 'dense' : 'comfortable'"
-    color="primary"
-    class="q-ma-none"
-  >
-    <q-timeline-entry
+  <!--
+    バージョンごとのタイムライン
+    画面の幅によらず左端に線と目印を置き，その右に見出しと項目を並べる（スマホ幅でも同じ構成）
+  -->
+  <div>
+    <section
       v-for="group in groups"
       :key="group.version ?? 'planned'"
-      :icon="statusIcons[group.status]"
-      :color="group.status === 'released' ? 'primary' : 'grey-6'"
+      class="group"
+      :class="`group--${group.status}`"
     >
-      <template #title>
-        <div class="row items-center q-gutter-sm">
-          <span class="version">
-            {{ group.version ? `v${group.version}` : $t('roadmap.planned') }}
-          </span>
-          <RoadmapStatusBadge
-            v-if="group.version"
-            :status="group.status"
-            :version="group.version"
-            hide-version
-          />
-        </div>
-      </template>
-      <template #subtitle>
-        <template v-if="group.releasedAt">
+      <span class="row flex-center marker">
+        <q-icon :name="statusIcons[group.status]" size="1.1rem" />
+      </span>
+
+      <div class="row items-center header">
+        <h2 class="version">
+          {{ group.version ? `v${group.version}` : $t('roadmap.planned') }}
+        </h2>
+        <RoadmapStatusBadge
+          v-if="group.version"
+          :status="group.status"
+          :version="group.version"
+          hide-version
+        />
+        <span v-if="group.releasedAt" class="date">
           {{
             $t('roadmap.releasedAt', {
               date: formatReleaseDate(group.releasedAt, locale),
             })
           }}
-        </template>
-      </template>
+        </span>
+      </div>
 
-      <p v-if="!group.version" class="text-desc">
+      <p v-if="!group.version" class="q-mt-sm q-mb-none note">
         {{ $t('roadmap.plannedDesc') }}
       </p>
-      <div class="row q-col-gutter-md">
-        <div v-for="item in group.items" :key="item.id" class="col-12 col-md-6">
-          <RoadmapItemCard :item="item" />
+      <!-- 主要な項目は画像付きのカードで強調し，それ以外はタイトルのみのカードで並べる -->
+      <div v-if="group.majorItems.length" class="q-mt-sm major-grid">
+        <RoadmapMajorCard
+          v-for="item in group.majorItems"
+          :key="item.id"
+          :item="item"
+        />
+      </div>
+      <div v-if="group.otherItems.length" class="row q-col-gutter-sm q-mt-sm">
+        <div
+          v-for="item in group.otherItems"
+          :key="item.id"
+          class="col-12 col-md-6"
+        >
+          <RoadmapItemRow :item="item" />
         </div>
       </div>
-    </q-timeline-entry>
-  </q-timeline>
+    </section>
+  </div>
 </template>
 
 <style scoped lang="scss">
+// 目印の大きさと，目印・線の左端からの位置
+$marker-size: 2.2rem;
+
+.group {
+  position: relative;
+  padding-left: calc(#{$marker-size} + 1rem);
+  padding-bottom: 2.5rem;
+}
+
+// 目印の下から次のバージョンの目印までを結ぶ線（最後のバージョンには引かない）
+.group:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: $marker-size;
+  bottom: 0;
+  left: calc(#{$marker-size} / 2 - 1px);
+  width: 2px;
+  background-color: var(--ss-border);
+}
+
+// 目印は色付きの面にせず，枠線とアイコンに色を付ける
+.marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: $marker-size;
+  height: $marker-size;
+  border: 2px solid var(--ss-muted);
+  border-radius: 50%;
+  color: var(--ss-muted);
+}
+
+.group--released .marker {
+  border-color: var(--ss-accent);
+  color: var(--ss-accent);
+}
+
+// 見出しの1行目を目印の高さの中央にそろえる
+// （q-gutter は子に上の余白を付けて目印とずれるため，gap で間隔を空ける）
+.header {
+  min-height: $marker-size;
+  column-gap: 0.5rem;
+  row-gap: 0.25rem;
+}
+
 .version {
+  margin: 0;
   font-family: 'Genokaku JP';
   font-size: 1.3rem;
   font-weight: 600;
+  line-height: $marker-size;
+}
+
+.date {
+  font-family: 'Genokaku JP';
+  font-size: 0.8rem;
+  opacity: 0.72;
+}
+
+// 主要な項目のカードは，画像の文字が読める最小幅を下回らない範囲で1行に並べられるだけ並べ，
+// 各カードは行の幅を等分して左右の端をそろえる
+// （最小幅は約 320〜390px。ルートの文字サイズは画面幅によって変わる）
+$major-card-min-width: 20rem;
+
+.major-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, #{$major-card-min-width}), 1fr)
+  );
+  // 下の主要でない項目の q-col-gutter-sm と同じ間隔
+  gap: 8px;
+}
+
+.note {
+  font-size: 0.9rem;
+  opacity: 0.72;
 }
 </style>

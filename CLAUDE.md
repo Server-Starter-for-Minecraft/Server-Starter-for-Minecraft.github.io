@@ -24,7 +24,7 @@
 - `src/css/` … グローバルスタイル（`app.scss`）・Quasar 変数（`quasar.variables.scss`）・フォント
 - `src/stores/` … Pinia ストア
 - `src/scripts/` … 初期化処理・端末判定（`checkDevice.ts`）・対応サーバーの定義（`serverTypes.ts`）などのユーティリティ
-- `src/roadmap/` … ロードマップ（`/roadmap`）に掲載する項目の定義（`items.ts`）と並べ替えなどの処理
+- `src/roadmap/` … ロードマップ（`/roadmap`）に掲載する項目の定義（`items.ts`）・種別のアイコンと色（`categories.ts`）と並べ替えなどの処理
 - `src/mcmodel/` … Minecraft ブロックモデルデータ（`bun run mcmodel` による自動生成物。手動編集しない）
 - `public/assets/` … 画像などの静的アセット（ページごとにサブディレクトリを分ける）
 - `util/McModel/` … `src/mcmodel/` を生成するためのスクリプト

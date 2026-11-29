@@ -3,13 +3,12 @@
  *
  * `items` のキーは `src/roadmap/items.ts` に登録した項目の `id` と一致させる
  * - title   … 項目名
- * - summary … 一覧に表示する機能の簡単な説明（1〜2文）
+ * - summary … 機能の簡単な説明（1〜2文）。主要な項目は詳細ページに，それ以外は一覧のツールチップに表示する
  * - detail  … 詳細ページの本文（段落ごとの配列。主要な項目のみ）
  * - captions … 詳細ページの画像のキャプション（主要な項目のみ）
  */
 export const jaRoadmap = {
   title: 'ロードマップ',
-  desc: 'ServerStarter2のこれまでのアップデートと，今後追加を予定している機能をまとめています．\n主要な項目はクリックすると詳細をご覧いただけます！',
   planned: '今後の予定',
   plannedDesc:
     'リリース時期は未定です．内容は開発の状況によって変更される場合があります',
@@ -20,14 +19,23 @@ export const jaRoadmap = {
   },
   releasedAt: '{date} リリース',
   versionTBD: 'バージョン未定',
-  detailBtn: '詳細を見る',
   mediaIndex: '画像 {n} / {total}',
   prevImage: '前の画像',
   nextImage: '次の画像',
   backBtn: 'ロードマップに戻る',
   relatedLinks: '関連ページ',
+  detailBtn: '詳細を見る',
   sourceLinks: '開発状況（GitHub）：',
+  openIssue: 'GitHub で開発状況を見る',
   notFound: 'お探しの項目は見つかりませんでした',
+  categories: {
+    server: 'サーバー',
+    world: 'ワールド',
+    player: 'プレイヤー',
+    network: 'ネットワーク',
+    app: 'アプリ',
+    bugfix: '不具合修正',
+  },
   links: {
     intro: 'はじめに',
     features: '機能一覧',
@@ -75,7 +83,7 @@ export const jaRoadmap = {
       },
     },
     'player-list': {
-      title: 'プレイヤー設定のリスト表示とグループ編集',
+      title: 'プレイヤー設定のリスト表示',
       summary:
         'プレイヤーの一覧をリスト形式で表示できるようになり，グループの作成・編集やOP権限の一括変更がしやすくなりました',
       detail: [
@@ -100,7 +108,8 @@ export const jaRoadmap = {
         'コンソール内の検索に対応したほか，過去のログを読んでいる間は新しいログが出力されてもスクロール位置が保たれるようになりました．表示するワールドを切り替えても，それぞれのワールドのスクロール位置が復元されます',
       ],
       captions: {
-        console: 'ログを見やすい等幅フォントで表示します',
+        console:
+          'ログを等幅フォントで表示し，文字色やアスキーアートもそのまま表示します',
         search: 'コンソールのログを検索できます',
       },
     },

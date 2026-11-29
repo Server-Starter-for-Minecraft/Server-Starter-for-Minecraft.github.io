@@ -8,28 +8,32 @@ const IMG = '/assets/Roadmap';
  *
  * 項目を追加する際は，ここに1件追加したうえで i18n（`ja` と `en-US` の両方）の
  * `roadmap.items.{id}` に文言を追加する。表示順はバージョンとリリース日から自動で決まるため，
- * 配列内の順序は同じバージョン内での並び順（主要な項目を先頭）としてのみ扱われる
+ * 配列内の順序は同じバージョン・同じ種別の中での並び順（強調したい順）としてのみ扱われる
  */
 export const roadmapItems: RoadmapItem[] = [
   // ---------- 今後の予定（リリース時期未定） ----------
   {
     id: 'share-world',
     status: 'planned',
+    category: 'world',
     issues: [37, 38],
   },
   {
     id: 'auto-backup',
     status: 'planned',
+    category: 'world',
     issues: [50],
   },
   {
     id: 'custom-version',
     status: 'planned',
+    category: 'server',
     issues: [218],
   },
   {
     id: 'bedrock',
     status: 'planned',
+    category: 'server',
     issues: [55],
   },
 
@@ -37,6 +41,7 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'neoforge',
     status: 'released',
+    category: 'server',
     version: '2.3.0',
     releasedAt: '2026-11-29',
     major: true,
@@ -56,6 +61,7 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'player-list',
     status: 'released',
+    category: 'player',
     version: '2.3.0',
     releasedAt: '2026-11-29',
     major: true,
@@ -69,6 +75,7 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'console',
     status: 'released',
+    category: 'server',
     version: '2.3.0',
     releasedAt: '2026-11-29',
     major: true,
@@ -82,6 +89,7 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'contents-list',
     status: 'released',
+    category: 'world',
     version: '2.3.0',
     releasedAt: '2026-11-29',
     major: true,
@@ -95,6 +103,7 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'online-players',
     status: 'released',
+    category: 'player',
     version: '2.3.0',
     releasedAt: '2026-11-29',
     issues: [270],
@@ -102,6 +111,7 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'world-folder-select',
     status: 'released',
+    category: 'world',
     version: '2.3.0',
     releasedAt: '2026-11-29',
     issues: [192, 200],
@@ -109,6 +119,7 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'update-safety',
     status: 'released',
+    category: 'app',
     version: '2.3.0',
     releasedAt: '2026-11-29',
     issues: [272, 144],
@@ -116,6 +127,7 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'single-world-folder',
     status: 'released',
+    category: 'world',
     version: '2.3.0',
     releasedAt: '2026-11-29',
     issues: [278],
@@ -123,6 +135,7 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'mac-arch',
     status: 'released',
+    category: 'app',
     version: '2.3.0',
     releasedAt: '2026-11-29',
     issues: [283, 175],
@@ -130,6 +143,7 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'server-properties-definition',
     status: 'released',
+    category: 'world',
     version: '2.3.0',
     releasedAt: '2026-11-29',
     issues: [301, 71],
@@ -137,6 +151,7 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'new-datapack-format',
     status: 'released',
+    category: 'bugfix',
     version: '2.3.0',
     releasedAt: '2026-11-29',
     issues: [323],
@@ -144,6 +159,7 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'donation',
     status: 'released',
+    category: 'app',
     version: '2.3.0',
     releasedAt: '2026-11-29',
     issues: [260],
@@ -153,6 +169,7 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'danger-warning',
     status: 'released',
+    category: 'world',
     version: '2.2.0',
     releasedAt: '2024-05-05',
     major: true,
@@ -165,6 +182,7 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'world-search',
     status: 'released',
+    category: 'world',
     version: '2.2.0',
     releasedAt: '2024-05-05',
     issues: [156],
@@ -172,6 +190,7 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'open-world-folder',
     status: 'released',
+    category: 'world',
     version: '2.2.0',
     releasedAt: '2024-05-05',
     issues: [154],
@@ -181,6 +200,7 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'linux',
     status: 'released',
+    category: 'app',
     version: '2.1.5',
     releasedAt: '2024-02-25',
     issues: [114],
@@ -190,6 +210,7 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'ngrok-windows',
     status: 'released',
+    category: 'network',
     version: '2.1.4',
     releasedAt: '2024-02-18',
     issues: [110],
@@ -197,6 +218,7 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'fix-world-duplicate-layout',
     status: 'released',
+    category: 'bugfix',
     version: '2.1.4',
     releasedAt: '2024-02-18',
     issues: [139, 120],
@@ -206,12 +228,14 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'open-app-log',
     status: 'released',
+    category: 'app',
     version: '2.1.2',
     releasedAt: '2024-01-14',
   },
   {
     id: 'fix-port-forge',
     status: 'released',
+    category: 'bugfix',
     version: '2.1.2',
     releasedAt: '2024-01-14',
   },
@@ -220,6 +244,7 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'fix-world-folder',
     status: 'released',
+    category: 'bugfix',
     version: '2.1.1',
     releasedAt: '2024-01-07',
   },
@@ -228,6 +253,7 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'port-mapping-free',
     status: 'released',
+    category: 'network',
     version: '2.1.0',
     releasedAt: '2024-01-07',
     major: true,
@@ -240,12 +266,14 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'color-vision',
     status: 'released',
+    category: 'app',
     version: '2.1.0',
     releasedAt: '2024-01-07',
   },
   {
     id: 'recent-log',
     status: 'released',
+    category: 'server',
     version: '2.1.0',
     releasedAt: '2024-01-07',
   },
@@ -254,6 +282,7 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'release-v2',
     status: 'released',
+    category: 'app',
     version: '2.0.0',
     releasedAt: '2023-09-02',
     major: true,
@@ -266,18 +295,21 @@ export const roadmapItems: RoadmapItem[] = [
   {
     id: 'import-world',
     status: 'released',
+    category: 'world',
     version: '2.0.0',
     releasedAt: '2023-09-02',
   },
   {
     id: 'player-permission',
     status: 'released',
+    category: 'player',
     version: '2.0.0',
     releasedAt: '2023-09-02',
   },
   {
     id: 'server-icon',
     status: 'released',
+    category: 'world',
     version: '2.0.0',
     releasedAt: '2023-09-02',
   },
