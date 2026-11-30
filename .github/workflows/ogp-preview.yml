@@ -1,9 +1,10 @@
 # PR で OG 画像（ページを SNS などで共有したときに表示される画像）が変わる場合に，
 # 本番サイトの画像と PR の画像を並べたコメントを PR に投稿する（push のたびに同じコメントを更新する）
 #
-# - PR の画像はプレビュー用の孤立ブランチ ogp-preview の pr-<番号>/ に push して参照する
+# - 変更前（本番）と変更後（PR）の画像を，プレビュー用の孤立ブランチ ogp-preview の pr-<番号>/ に push し，
+#   コミットの ID を含む URL で参照する。PR を閉じてブランチから削除した後やマージ後も，コメントの画像は表示され続ける
 # - フォークからの PR は書き込み権限が無いため実行しない
-# - PR を閉じたら pr-<番号>/ を削除する
+# - PR を閉じたら，ブランチの最新の状態から pr-<番号>/ を削除する（履歴には残るため，コメントの画像は消えない）
 name: OGP Preview
 
 on:
@@ -49,11 +50,11 @@ jobs:
         id: diff
         env:
           PREVIEW_DIR: ${{ runner.temp }}/ogp-preview-images
-          COMMENT_PATH: ${{ runner.temp }}/ogp-comment.md
-          PREVIEW_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ env.PREVIEW_BRANCH }}/pr-${{ github.event.pull_request.number }}/
-        run: bun util/ogp/src/preview.ts
+          STATE_PATH: ${{ runner.temp }}/ogp-changes.json
+        run: bun util/ogp/src/preview.ts prepare
 
       - name: Push preview images
+        id: push
         env:
           PREVIEW_DIR: ${{ runner.temp }}/ogp-preview-images
           BRANCH_DIR: ${{ runner.temp }}/ogp-preview-branch
@@ -80,17 +81,21 @@ jobs:
               exit "$exists"
             fi
             rm -rf "pr-$PR_NUMBER"
-            if [ -n "$(ls -A "$PREVIEW_DIR")" ]; then
+            if [ -n "$(find "$PREVIEW_DIR" -type f)" ]; then
               mkdir "pr-$PR_NUMBER"
-              cp "$PREVIEW_DIR"/* "pr-$PR_NUMBER/"
+              cp -R "$PREVIEW_DIR"/. "pr-$PR_NUMBER/"
             fi
             git add -A
             if git diff --cached --quiet; then
-              echo "プレビュー用の画像に変更はありません"
+              # 前回と同じ画像のため push しない（画像は現在のコミットから参照する）
+              echo "sha=$(git rev-parse -q --verify HEAD || true)" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             git commit -q -m "OG 画像のプレビュー（PR #$PR_NUMBER）"
-            if git push -q origin "HEAD:$PREVIEW_BRANCH"; then exit 0; fi
+            if git push -q origin "HEAD:$PREVIEW_BRANCH"; then
+              echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             git reset -q --hard
             sleep $((i * 5))
           done
@@ -98,9 +103,17 @@ jobs:
 
       - name: Post or update comment
         env:
+          STATE_PATH: ${{ runner.temp }}/ogp-changes.json
           COMMENT_PATH: ${{ runner.temp }}/ogp-comment.md
           HAS_CHANGES: ${{ steps.diff.outputs.has_changes }}
+          # ブランチ名ではなくコミットの ID で参照し，後から画像が削除・上書きされても表示が変わらないようにする
+          PREVIEW_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ steps.push.outputs.sha }}/pr-${{ github.event.pull_request.number }}/
         run: |
+          if [ "$HAS_CHANGES" = "true" ] && [ -z "${{ steps.push.outputs.sha }}" ]; then
+            echo "プレビュー用の画像のコミットが見つかりません"
+            exit 1
+          fi
+          bun util/ogp/src/preview.ts comment
           comment_id=$(gh api --paginate "repos/${{ github.repository }}/issues/$PR_NUMBER/comments" \
             --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- ogp-preview -->"))) | .id' | head -n 1)
           if [ -n "$comment_id" ]; then

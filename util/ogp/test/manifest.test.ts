@@ -79,6 +79,22 @@ describe('renderComment', () => {
     expect(body).toContain('<details open>');
   });
 
+  test('変更の種類の絵文字は，カラーで表示されるよう異体字セレクタ（U+FE0F）付きにする', () => {
+    const body = renderComment(
+      diffManifests(
+        { pages: [entry('/a', '1'), entry('/old', '1')] },
+        { pages: [entry('/a', '2'), entry('/new', '1')] }
+      ),
+      urls
+    );
+    // 折り畳みのタイトルの先頭（絵文字）を取り出す
+    const summaries = [...body.matchAll(/<summary>(\S+) /gu)].map((m) => m[1]);
+    expect(summaries).toHaveLength(3);
+    for (const emoji of summaries) {
+      expect(emoji.endsWith('️')).toBe(true);
+    }
+  });
+
   test('変更が無い場合はその旨を表示する', () => {
     const body = renderComment([], urls);
     expect(body).toContain(COMMENT_MARKER);
