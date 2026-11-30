@@ -8,11 +8,11 @@ export const COMMENT_MARKER = '<!-- ogp-preview -->';
  * 変更の種類ごとの絵文字と名前
  *
  * 絵文字には異体字セレクタ（U+FE0F）を付け，カラーの絵文字として表示させる
- * （付けないと，日本語フォントが持つ白黒の記号（🆕 など）で表示される環境がある）
+ * （付けないと，日本語フォントが持つ白黒の記号で表示される環境がある）
  */
 const LABEL: Record<ChangeKind, { emoji: string; name: string }> = {
   changed: { emoji: '\u{1F504}️', name: '変更' },
-  added: { emoji: '\u{1F195}️', name: '追加' },
+  added: { emoji: '✨️', name: '追加' },
   removed: { emoji: '\u{1F5D1}️', name: '削除' },
 };
 
