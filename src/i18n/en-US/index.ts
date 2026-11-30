@@ -6,6 +6,7 @@ import { enFeatures } from './Pages/features';
 import { enUSRoadmap } from './Pages/roadmap';
 import { enUSSupport } from './Pages/support';
 import { enUSTerms } from './Pages/terms';
+import { enUSPages } from './Other/pages';
 
 export const enUS: MessageSchema = {
   general: enUSGeneral,
@@ -15,4 +16,5 @@ export const enUS: MessageSchema = {
   roadmap: enUSRoadmap,
   support: enUSSupport,
   terms: enUSTerms,
+  pages: enUSPages,
 };

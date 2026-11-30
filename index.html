@@ -1,10 +1,12 @@
 <!doctype html>
 <html>
   <head>
-    <title><%= productName %></title>
-
     <meta charset="utf-8" />
-    <meta name="description" content="<%= productDescription %>" />
+    <!--
+      ページごとの <title>・説明文・OGP は，ビルド後処理（util/ogp）がこの meta を置き換えて出力する。
+      置き換え先の目印のため削除しないこと（開発サーバーではタブのタイトルを App.vue が設定する）
+    -->
+    <meta name="ogp-head" content="" />
     <meta
       name="keywords"
       content="Minecraft,Multiplay,serverstarter,マイクラ,マルチ"
@@ -15,7 +17,21 @@
       name="viewport"
       content="user-scalable=no, initial-scale=1, maximum-scale=1, minimum-scale=1, width=device-width<% if (ctx.mode.cordova || ctx.mode.capacitor) { %>, viewport-fit=cover<% } %>"
     />
-    <link rel="icon" type="image/ico" href="/favicon.ico" />
+    <!-- ブランドカラー（quasar.variables.scss の $primary と同期すること） -->
+    <meta name="theme-color" content="#7fff00" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <!-- 検索結果（Google は 48px の倍数を推奨）や SNS のプレビュー向けの大きいアイコン -->
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="192x192"
+      href="/icons/favicon-192x192.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/icons/apple-touch-icon.png"
+    />
     <link
       rel="icon"
       type="image/png"
@@ -40,15 +56,6 @@
       sizes="16x16"
       href="/icons/favicon-16x16.png"
     />
-
-    <!-- redirect -->
-    <script>
-      (function (l) {
-        if (l.hash) {
-          window.history.replaceState(null, null, l.hash.slice(1));
-        }
-      })(window.location);
-    </script>
 
     <!-- Google tag (gtag.js) -->
     <script

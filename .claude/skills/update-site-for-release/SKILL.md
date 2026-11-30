@@ -90,6 +90,10 @@ gh pr view <番号> -R $R                                  # 主要な PR の概
    - 主要な項目のみ：`detail`（段落の配列），`captions`（`media` の `caption` に対応）
    - 新しいリンク名を使う場合は `roadmap.links` にも追加する
 3. 主要な項目は手順 4 でスクリーンショット（1枚・複数枚・GIF のいずれか）を用意する
+4. 主要な項目の詳細ページには，ビルド時に OG 画像（SNS などで共有したときの画像。`title` を見出しにする）が自動で生成される
+   - `bun run build` 後に `dist/spa/ogp/roadmap__{id}.png` を開き，見出しの改行位置が不自然でないか確認する。PR では差分コメントでも確認できる
+   - 改行位置を直したい場合は i18n（`ja` / `en-US` の両方）の `roadmap.items.{id}` に `ogTitle`（改行位置を `\n` で指定した見出し）を追加する
+   - 見出しが長すぎて収まらない場合はビルドが失敗するので，同じく `ogTitle` で短い見出しを指定する
 
 ### バージョンの抜け漏れの確認
 
@@ -151,7 +155,7 @@ gh pr view <番号> -R $R                                  # 主要な PR の概
 
 ## 5. 確認
 
-- `bun run lint` / `bun run typecheck` / `bun run build` が通ること
+- `bun run lint` / `bun run typecheck` / `bun run test` / `bun run build` が通ること
   - `bunx prettier --write` は対象ファイルを絞って実行する（全体に掛けると Windows では改行コードだけの差分が大量に出る。出た場合は内容に差分のないファイルを `git checkout --` で戻す）
 - `bun run dev` で起動し，`scripts/site-shot.mjs` で変更したページを PC 幅・スマホ幅（ライト / ダーク，日本語 / 英語）で撮影して目視確認する。`h-overflow` が 0 であること
   - ロードマップは一覧 `/roadmap`，追加した詳細ページ，存在しない ID（`/roadmap/unknown`）を確認する

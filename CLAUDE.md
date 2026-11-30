@@ -16,6 +16,8 @@
 - `src/pages/` … ページコンポーネント
   - 直下の `*Page.vue` は各セクションの親ページ、サブディレクトリ（`Intro/`・`features/`・`q-a/`・`terms/`・`roadmap/`）に子ページを配置
 - `src/router/routes.ts` … ルーティング定義（ページ追加時はここに登録する）
+  - catchAll 以外の全ページに `meta.page`（タイトル・OG 画像の見出し・セクションなど。型は `src/router/pageMeta.ts`）を指定する。指定が無いとビルドが失敗する
+  - ビルド後処理が Bun から直接 import するため，`routes.ts` が import するモジュールはブラウザ・Quasar・Vue に依存しない純粋なものに限る（`.vue` は遅延 import のみ）
 - `src/components/`
   - `App/` … ヘッダー・フッター・ドロワーなどのレイアウト部品
   - `Pages/` … 各ページ専用のコンポーネント（`HOME/`・`Features/`・`Terms/`・`Roadmap/`）
@@ -28,18 +30,23 @@
 - `src/mcmodel/` … Minecraft ブロックモデルデータ（`bun run mcmodel` による自動生成物。手動編集しない）
 - `public/assets/` … 画像などの静的アセット（ページごとにサブディレクトリを分ける）
 - `util/McModel/` … `src/mcmodel/` を生成するためのスクリプト
-- `.github/workflows/` … CI（Deploy・Linter・Formatter）
+- `util/ogp/` … ビルド後処理（`bun run build` の最後に実行）。ルート定義から全ページを列挙し，`dist/spa` に各ページの HTML（`<path>/index.html`。タイトル・説明文・OGP 付き）・OG 画像（`ogp/*.png`）・`404.html`・`sitemap.xml`・`robots.txt` を出力する
+  - OG 画像のデザインは `template/base.svg`（固定部分）と `src/image.ts`（見出し・チップの配置）。見出しは既定でページのタイトルを自動で改行し，改行位置を直したい場合は `meta.page.ogTitle`（ロードマップの項目は i18n の `roadmap.items.{id}.ogTitle`）に改行位置を `\n` で示した文言を指定する
+  - `fonts/` には再配布できるフォント（OFL）のみ置く。Mamelon は規約で 2 次配布が禁止のため，`src/css/fonts` の WOFF2 をビルド時に一時展開して使う
+  - GitHub Pages は各ページを `<path>/index.html` から返し，未知の URL には `404.html`（SPA がページが見つからない旨を表示）を返す。404 からのリダイレクトは行わない
+- `.github/workflows/` … CI（Deploy・Linter・Formatter・OGP Preview（PR で OG 画像が変わる場合に本番との比較をコメントする））
 - `.claude/skills/update-site-for-release/` … 本体アプリのリリースに合わせたサイト更新・ロードマップ追加・スクリーンショット取得の手順（SKILL）
 
 ### 主なコマンド
 
 - `bun install` … 依存関係のインストール
 - `bun run dev` … 開発サーバーの起動（`quasar dev`）
-- `bun run build` … 本番ビルド（出力先は `dist/spa`）
+- `bun run build` … 本番ビルド（出力先は `dist/spa`。続けて `bun run ogp` で各ページの HTML と OG 画像を出力する）
 - `bun run lint` … ESLint の実行
 - `bun run format` … Prettier による整形
 - `bun run mcmodel` … `util/McModel` から Minecraft モデルデータを再生成し `src/mcmodel/` に出力
-- `bun run test` … 現状テストは未整備（何もせず成功終了する）
+- `bun run typecheck` … 型チェック（アプリ本体と `util/ogp`）
+- `bun run test` … `util/` 配下のテスト（`bun test`）を実行
 
 ## 作業ルール
 

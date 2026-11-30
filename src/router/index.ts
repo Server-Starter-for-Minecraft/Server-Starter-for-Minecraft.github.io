@@ -34,5 +34,18 @@ export default defineRouter((/* { store, ssrContext } */) => {
     history: createHistory(import.meta.env.QUASAR_VUE_ROUTER_BASE),
   });
 
+  // 各ページの HTML は `<path>/index.html` に出力するため，GitHub Pages では `/terms` が `/terms/` に転送される。
+  // アプリ内の `route.path` を常に末尾スラッシュなしにそろえ，パスの完全一致による判定が崩れないようにする
+  Router.beforeEach((to) => {
+    if (to.path !== '/' && to.path.endsWith('/')) {
+      return {
+        path: to.path.replace(/\/+$/, ''),
+        query: to.query,
+        hash: to.hash,
+        replace: true,
+      };
+    }
+  });
+
   return Router;
 });

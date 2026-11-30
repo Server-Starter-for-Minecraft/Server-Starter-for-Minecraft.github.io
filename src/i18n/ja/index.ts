@@ -5,6 +5,7 @@ import { jaTerms } from './Pages/terms';
 import { jaFeatures } from './Pages/features';
 import { jaRoadmap } from './Pages/roadmap';
 import { jaSupport } from './Pages/support';
+import { jaPages } from './Other/pages';
 
 export const ja = {
   general: jaGeneral,
@@ -14,4 +15,5 @@ export const ja = {
   roadmap: jaRoadmap,
   support: jaSupport,
   terms: jaTerms,
+  pages: jaPages,
 };
