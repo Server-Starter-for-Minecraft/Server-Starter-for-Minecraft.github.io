@@ -83,6 +83,21 @@ export function findRoadmapItem(id: string): RoadmapItem | undefined {
   return roadmapItems.find((item) => item.id === id);
 }
 
+/** 詳細ページ（`/roadmap/:id`）を持つ項目か（主要な項目のみ） */
+export function hasDetailPage(item: RoadmapItem): boolean {
+  return item.major === true;
+}
+
+/**
+ * 詳細ページを持つ項目を識別子から取得する（存在しない・詳細ページを持たない場合は undefined）
+ *
+ * 詳細ページの表示と，ビルド時に静的な HTML を出力するページの列挙で共通に用いる
+ */
+export function findDetailPageItem(id: string): RoadmapItem | undefined {
+  const item = findRoadmapItem(id);
+  return item && hasDetailPage(item) ? item : undefined;
+}
+
 /**
  * リリース日（`YYYY-MM-DD`）を表示言語に合わせた形式に整形する
  *

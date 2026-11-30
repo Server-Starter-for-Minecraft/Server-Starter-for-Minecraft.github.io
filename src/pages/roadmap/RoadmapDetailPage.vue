@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import {
   appIssueUrl,
-  findRoadmapItem,
+  findDetailPageItem,
   formatReleaseDate,
   isExternalLink,
 } from '@/roadmap/roadmap';
@@ -20,11 +20,8 @@ import SsTitle from '@/components/utils/base/texts/ssTitle.vue';
 const route = useRoute();
 const { locale, tm, rt } = useI18n();
 
-// 詳細ページを持つのは主要な項目のみ
-const item = computed(() => {
-  const found = findRoadmapItem(String(route.params.id));
-  return found?.major ? found : undefined;
-});
+// 詳細ページを持つ項目のみ表示する（存在しない・詳細ページを持たない場合は undefined）
+const item = computed(() => findDetailPageItem(String(route.params.id)));
 
 /** 詳細ページの本文（段落の配列） */
 const paragraphs = computed(() => {

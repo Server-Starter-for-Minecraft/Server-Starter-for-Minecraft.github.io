@@ -8,15 +8,16 @@
   "private": true,
   "packageManager": "bun@1.3.14",
   "scripts": {
-    "lint": "eslint -c ./eslint.config.js \"./src*/**/*.{ts,js,cjs,mjs,vue}\"",
+    "lint": "eslint -c ./eslint.config.js \"./src*/**/*.{ts,js,cjs,mjs,vue}\" \"./util/ogp/**/*.ts\"",
     "format": "prettier --write \"**/*.{js,ts,vue,scss,html,json}\" --ignore-path .gitignore",
-    "test": "echo \"No test specified\" && exit 0",
+    "test": "bun test util",
     "dev": "quasar dev",
-    "build": "quasar build",
-    "typecheck": "vue-tsc --noEmit",
+    "build": "quasar build && bun run ogp",
+    "typecheck": "vue-tsc --noEmit && tsc -p util/ogp/tsconfig.json",
     "postinstall": "quasar prepare --silent",
     "【obsolete】deploy": "gh-pages -d dist/spa",
-    "mcmodel": "bun util/McModel/src/main.ts && prettier --write \"./src/mcmodel/**/*.ts\""
+    "mcmodel": "bun util/McModel/src/main.ts && prettier --write \"./src/mcmodel/**/*.ts\"",
+    "ogp": "bun util/ogp/src/main.ts"
   },
   "dependencies": {
     "@quasar/extras": "^2.1.0",
@@ -30,13 +31,18 @@
   "devDependencies": {
     "@intlify/unplugin-vue-i18n": "^11.2.5",
     "@quasar/app-vite": "^3.10.2",
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/bun": "^1.4.5",
+    "@types/fontkit": "^2.0.9",
     "@types/fs-extra": "^11.0.4",
     "@types/node": "^26.6.5",
     "@vue/eslint-config-prettier": "^10.2.0",
     "@vue/eslint-config-typescript": "^14.9.0",
     "autoprefixer": "^10.6.1",
+    "budoux": "^0.10.4",
     "eslint": "^10.12.0",
     "eslint-plugin-vue": "^10.11.1",
+    "fontkit": "^3.0.0",
     "gh-pages": "^6.3.0",
     "globals": "^17.13.0",
     "node-webpmux": "^3.2.1",
@@ -45,7 +51,8 @@
     "typescript": "~6.0.3",
     "vite-plugin-checker": "^0.14.5",
     "vue-eslint-parser": "^10.4.1",
-    "vue-tsc": "^3.3.13"
+    "vue-tsc": "^3.3.13",
+    "wawoff2": "^2.0.1"
   },
   "engines": {
     "node": "^30 || ^28 || ^26 || ^24 || ^22.22.0"

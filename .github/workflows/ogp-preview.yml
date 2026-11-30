@@ -1,0 +1,142 @@
+# PR で OG 画像（ページを SNS などで共有したときに表示される画像）が変わる場合に，
+# 本番サイトの画像と PR の画像を並べたコメントを PR に投稿する（push のたびに同じコメントを更新する）
+#
+# - PR の画像はプレビュー用の孤立ブランチ ogp-preview の pr-<番号>/ に push して参照する
+# - フォークからの PR は書き込み権限が無いため実行しない
+# - PR を閉じたら pr-<番号>/ を削除する
+name: OGP Preview
+
+on:
+  pull_request:
+    branches: ["main"]
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ogp-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  PREVIEW_BRANCH: ogp-preview
+  PR_NUMBER: ${{ github.event.pull_request.number }}
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  preview:
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Quasar CLI（@quasar/app-vite 3）は Node.js 22.22 以上が必要なため明示的にセットアップする
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Build
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+
+      - name: Compare OG images with production
+        id: diff
+        env:
+          PREVIEW_DIR: ${{ runner.temp }}/ogp-preview-images
+          COMMENT_PATH: ${{ runner.temp }}/ogp-comment.md
+          PREVIEW_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ env.PREVIEW_BRANCH }}/pr-${{ github.event.pull_request.number }}/
+        run: bun util/ogp/src/preview.ts
+
+      - name: Push preview images
+        env:
+          PREVIEW_DIR: ${{ runner.temp }}/ogp-preview-images
+          BRANCH_DIR: ${{ runner.temp }}/ogp-preview-branch
+        run: |
+          git init -q "$BRANCH_DIR"
+          cd "$BRANCH_DIR"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+
+          # 他の PR と同時に push すると失敗するため，取り込み直して数回やり直す
+          for i in 1 2 3; do
+            # ブランチの有無を確かめる（2 = 存在しない。通信エラーなどそれ以外の失敗ではステップを失敗させる）
+            exists=0
+            git ls-remote --exit-code --heads origin "$PREVIEW_BRANCH" > /dev/null || exists=$?
+            if [ "$exists" -eq 0 ]; then
+              git fetch -q --depth 1 origin "$PREVIEW_BRANCH"
+              git checkout -q -B "$PREVIEW_BRANCH" FETCH_HEAD
+            elif [ "$exists" -eq 2 ]; then
+              # 初回のみ，履歴を共有しない専用のブランチを作る（やり直しのたびに別名のローカルブランチで作り直す）
+              git checkout -q --orphan "init-$i"
+              git rm -q -r --cached . > /dev/null 2>&1 || true
+            else
+              exit "$exists"
+            fi
+            rm -rf "pr-$PR_NUMBER"
+            if [ -n "$(ls -A "$PREVIEW_DIR")" ]; then
+              mkdir "pr-$PR_NUMBER"
+              cp "$PREVIEW_DIR"/* "pr-$PR_NUMBER/"
+            fi
+            git add -A
+            if git diff --cached --quiet; then
+              echo "プレビュー用の画像に変更はありません"
+              exit 0
+            fi
+            git commit -q -m "OG 画像のプレビュー（PR #$PR_NUMBER）"
+            if git push -q origin "HEAD:$PREVIEW_BRANCH"; then exit 0; fi
+            git reset -q --hard
+            sleep $((i * 5))
+          done
+          exit 1
+
+      - name: Post or update comment
+        env:
+          COMMENT_PATH: ${{ runner.temp }}/ogp-comment.md
+          HAS_CHANGES: ${{ steps.diff.outputs.has_changes }}
+        run: |
+          comment_id=$(gh api --paginate "repos/${{ github.repository }}/issues/$PR_NUMBER/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- ogp-preview -->"))) | .id' | head -n 1)
+          if [ -n "$comment_id" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$comment_id" -F "body=@$COMMENT_PATH" > /dev/null
+          elif [ "$HAS_CHANGES" = "true" ]; then
+            gh api -X POST "repos/${{ github.repository }}/issues/$PR_NUMBER/comments" -F "body=@$COMMENT_PATH" > /dev/null
+          else
+            echo "OG 画像の変更が無いため，コメントを投稿しません"
+          fi
+
+  cleanup:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove preview images
+        env:
+          BRANCH_DIR: ${{ runner.temp }}/ogp-preview-branch
+        run: |
+          git init -q "$BRANCH_DIR"
+          cd "$BRANCH_DIR"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+
+          for i in 1 2 3; do
+            exists=0
+            git ls-remote --exit-code --heads origin "$PREVIEW_BRANCH" > /dev/null || exists=$?
+            if [ "$exists" -eq 2 ]; then exit 0; fi
+            if [ "$exists" -ne 0 ]; then exit "$exists"; fi
+            git fetch -q --depth 1 origin "$PREVIEW_BRANCH"
+            git checkout -q -B "$PREVIEW_BRANCH" FETCH_HEAD
+            if [ ! -d "pr-$PR_NUMBER" ]; then exit 0; fi
+            git rm -q -r "pr-$PR_NUMBER"
+            git commit -q -m "OG 画像のプレビューを削除（PR #$PR_NUMBER）"
+            if git push -q origin "HEAD:$PREVIEW_BRANCH"; then exit 0; fi
+            git reset -q --hard
+            sleep $((i * 5))
+          done
+          exit 1

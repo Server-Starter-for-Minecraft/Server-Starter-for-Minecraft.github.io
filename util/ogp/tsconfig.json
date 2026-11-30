@@ -1,0 +1,21 @@
+{
+  // OGP 生成スクリプト（`bun run ogp`）とテスト（`bun run test`）用の設定。
+  // アプリ本体（.quasar/tsconfig.json）とは実行環境が異なるため独立させている。
+  // ルート定義など src/ の一部を import するため，`@/` の別名を同じ場所に向ける
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "types": ["node", "bun"],
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "paths": {
+      "@/*": ["../../src/*"],
+      "#q-app": ["../../node_modules/@quasar/app-vite/types/index.d.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts"]
+}

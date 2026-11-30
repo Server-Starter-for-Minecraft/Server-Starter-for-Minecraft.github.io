@@ -85,7 +85,7 @@ export default defineConfig((ctx) => {
             eslint: {
               // package.json の lint スクリプトと同じ対象を指定する（変更時は両方を更新すること）
               lintCommand:
-                'eslint -c ./eslint.config.js "./src*/**/*.{ts,js,cjs,mjs,vue}"',
+                'eslint -c ./eslint.config.js "./src*/**/*.{ts,js,cjs,mjs,vue}" "./util/ogp/**/*.ts"',
               useFlatConfig: true,
             },
           },
