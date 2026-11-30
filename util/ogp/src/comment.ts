@@ -11,9 +11,9 @@ export const COMMENT_MARKER = '<!-- ogp-preview -->';
  * （付けないと，日本語フォントが持つ白黒の記号で表示される環境がある）
  */
 const LABEL: Record<ChangeKind, { emoji: string; name: string }> = {
-  changed: { emoji: '\u{1F504}️', name: '変更' },
-  added: { emoji: '✨️', name: '追加' },
-  removed: { emoji: '\u{1F5D1}️', name: '削除' },
+  changed: { emoji: '\u{1F504}\uFE0F', name: '変更' },
+  added: { emoji: '\u2728\uFE0F', name: '追加' },
+  removed: { emoji: '\u{1F5D1}\uFE0F', name: '削除' },
 };
 
 export interface CommentOptions {

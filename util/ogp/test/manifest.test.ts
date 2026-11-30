@@ -91,7 +91,7 @@ describe('renderComment', () => {
     const summaries = [...body.matchAll(/<summary>(\S+) /gu)].map((m) => m[1]);
     expect(summaries).toHaveLength(3);
     for (const emoji of summaries) {
-      expect(emoji.endsWith('️')).toBe(true);
+      expect(emoji.endsWith('\uFE0F')).toBe(true);
     }
   });
 
