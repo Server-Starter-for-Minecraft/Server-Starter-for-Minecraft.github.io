@@ -30,15 +30,35 @@ function requireEnv(name: string): string {
   return value;
 }
 
-/** 本番サイトの一覧を取得する。まだ公開されていない場合は undefined（全ページを追加として扱う） */
+/** 本番の一覧の取得を試みる回数（GitHub Pages が一時的に 503 などを返すことがあるため） */
+const FETCH_ATTEMPTS = 4;
+
+/**
+ * 本番サイトの一覧を取得する。まだ公開されていない場合は undefined（全ページを追加として扱う）
+ *
+ * サーバーの一時的なエラー（5xx）や通信エラーは，間隔を空けてやり直す
+ *
+ * @throws やり直しても取得できない場合
+ */
 async function fetchBaseManifest(): Promise<OgpManifest | undefined> {
-  const res = await fetch(`${SITE_ORIGIN}${MANIFEST_PATH}`);
-  if (res.status === 404) return undefined;
-  if (!res.ok)
-    throw new Error(
-      `本番の ${MANIFEST_PATH} を取得できません（${res.status}）`
-    );
-  return (await res.json()) as OgpManifest;
+  const url = `${SITE_ORIGIN}${MANIFEST_PATH}`;
+  let lastError = '';
+  for (let attempt = 1; attempt <= FETCH_ATTEMPTS; attempt++) {
+    try {
+      const res = await fetch(url);
+      if (res.status === 404) return undefined;
+      if (res.ok) return (await res.json()) as OgpManifest;
+      lastError = `HTTP ${res.status}`;
+      // 5xx 以外（403 など）はやり直しても変わらないため，すぐに失敗させる
+      if (res.status < 500) break;
+    } catch (e) {
+      lastError = e instanceof Error ? e.message : String(e);
+    }
+    if (attempt < FETCH_ATTEMPTS) {
+      await new Promise((r) => setTimeout(r, 2000 * attempt));
+    }
+  }
+  throw new Error(`本番の ${MANIFEST_PATH} を取得できません（${lastError}）`);
 }
 
 async function main() {
