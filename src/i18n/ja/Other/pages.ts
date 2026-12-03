@@ -13,7 +13,7 @@
 export const jaPages = {
   siteName: 'Server Starter for Minecraft',
   description:
-    'Minecraft のマルチプレイサーバーをワンクリックで起動できる無料ソフト「ServerStarter2」の公式サイトです．ポート開放不要・多数のサーバーの種類に対応しています．',
+    'Minecraftのマルチプレイサーバーを1クリックで起動！\n「ServerStarter2」で瞬時にマルチプレイの準備を完了しよう！',
   titles: {
     home: 'ホーム',
     design: 'デザイン一覧',

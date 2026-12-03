@@ -9,7 +9,7 @@ import { MessageSchema } from '@/boot/i18n';
 export const enUSPages: MessageSchema['pages'] = {
   siteName: 'Server Starter for Minecraft',
   description:
-    'The official site of ServerStarter2, a free app that starts a Minecraft multiplayer server with one click. No port forwarding needed, and many server types are supported.',
+    'Launch a Minecraft multiplayer server in just ONE click!\nServerStarter2 gets you ready for multiplayer in no time!',
   titles: {
     home: 'Home',
     design: 'Design components',
@@ -30,7 +30,7 @@ export const enUSPages: MessageSchema['pages'] = {
     },
   },
   ogTitles: {
-    home: 'Start your Minecraft server\nwith one click!',
+    home: 'Launch a Minecraft server\nin just ONE click!',
     intro: 'From installing\nto playing together',
     features: 'Multiplayer\nmade easy',
     roadmap: 'What we built and\nwhat comes next',
