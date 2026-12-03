@@ -1,7 +1,7 @@
 {
   "name": "serverstarter",
   "version": "0.0.1",
-  "description": "ServerStarterを利用してMinecraftのマルチプレイサーバーを素早く起動しましょう！【Start Minecraft server only ONE click! 】",
+  "description": "Minecraftのマルチプレイサーバーを1クリックで起動！【Launch a Minecraft multiplayer server in just ONE click!】",
   "productName": "ServerStarter",
   "author": "CivilTT",
   "type": "module",
